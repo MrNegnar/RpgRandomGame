@@ -167,11 +167,13 @@ export class Game {
     }
 
     const finalMatch = this.currentRound.getMatches()[0]
-    const champion = finalMatch.getWinner()
+    const championParticipant = finalMatch.getWinner()
 
-    if (!champion) {
+    if (!championParticipant) {
       throw new Error('The final match has no winner')
-    } else this.setChampion(champion)
+    }
+    const champion = this.roster.characterByParticipant.get(championParticipant)
+    this.setChampion(champion)
   }
 
   /**

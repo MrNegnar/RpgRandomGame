@@ -116,6 +116,7 @@ function charactercreating() {
  */
 function chooseRace() {
   let raceCounter = 1
+    console.log('Choose your class.')
         for (const [Race, raceData] of Object.entries(Races)) {
           console.log(`${raceCounter}: ${Race}:`)
           console.log(`strengthbonus: ${raceData.strengthBonus}`)
@@ -137,6 +138,7 @@ function chooseRace() {
  */
 function chooseClass() {
   let classCounter = 1
+  console.log('Choose your class.')
   for (const [characterClass, classData] of Object.entries(CharacterClasses)) {
     console.log(`${classCounter}: ${characterClass}:`)
     console.log(`strengthbonus: ${classData.strengthBonus}`)
@@ -192,7 +194,7 @@ function playTournament() {
  * @returns {ChoosePlayerAction<Character, Character>} A function that determines player or enemy actions.
  */
 function choosingOptionDuringFight(): ChoosePlayerAction<Character, Character> {
-  return (character, livingOpponents) => {
+  return (character, _livingallies, livingOpponents) => {
     if (!(character instanceof Player)) {
       return {
         type: 'attack',
@@ -238,7 +240,7 @@ function choosingOptionDuringFight(): ChoosePlayerAction<Character, Character> {
  * Writes out who the winner of the champion is.
  */
 function winnerOfTournament() {
-    console.log(`\nTournament winner: ${game.getChampion()}`)
+    console.log(`\nTournament winner:\n ${game.getChampion()}`)
 }
 
 main()
