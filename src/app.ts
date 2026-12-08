@@ -177,10 +177,10 @@ function decideEnemyNumber(): number {
 
 
 /**
- *
+ * Starts the tournament to be played
  */
 function playTournament() {
-  
+  game.playTournament(choosingOptionDuringFight())
     winnerOfTournament()
 }
 

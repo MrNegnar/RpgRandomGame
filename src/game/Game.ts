@@ -18,10 +18,10 @@ export class Game {
   private players: any[] = []
   private enemies: any[] = []
   private participants: any[] = []
-  private champion: Character
+  private champion: Character | undefined
 
   private roster: any
-  private scheduler: SingleEliminationScheduler
+  private scheduler: SingleEliminationScheduler | undefined
   private totalRounds: number = 0
   private currentRound: any
 
@@ -67,9 +67,9 @@ export class Game {
    * @returns object - the winner of the tournament
    */
   public getChampion(): Character {
-  if (this.champion == null || this.champion == undefined) {
-    throw new Error('No champion found')
-  }
+    if (this.champion == null || this.champion == undefined) {
+      throw new Error('No champion found')
+    }
     return this.champion
   }
 
@@ -107,7 +107,7 @@ export class Game {
    * @param numberOfEnemies - How many enemies that will be created.
    */
   public createEnemy(numberOfEnemies: number): void {
-    for (let i = 0; i <= numberOfEnemies; i++) {
+    for (let i = 0; i < numberOfEnemies; i++) {
       const enemyNames = Object.keys(EnemyObject) as Array<keyof typeof EnemyObject>
       const name = enemyNames[Math.floor(Math.random() * enemyNames.length)]
       const enemy = new Enemy(EnemyObject[name])
@@ -138,88 +138,93 @@ export class Game {
     this.currentRound = this.scheduler.createFirstRound(this.roster.participants)
   }
 
-
-
-
   /**
+   * Plays the entire tournament from start to finish.
+   * Sets this.champion when complete.
    *
+   * @param choosePlayerAction - Callback for player/enemy actions during fights.
    */
   public playTournament(choosePlayerAction: ChoosePlayerAction<Character, Character>) {
-  while (true) {
-    // Den här loopen spelar alla matcher i den aktuella rundan.
-    for (const match of this.currentRound.getMatches()) {
-      const homeParticipant = match.getHomeParticipant()
-      const awayParticipant = match.getAwayParticipant()
-
-      const homeCharacter = this.roster.characterByParticipant.get(homeParticipant)
-      const awayCharacter = this.roster.characterByParticipant.get(awayParticipant)
-
-      if (!homeCharacter || !awayCharacter) {
-        throw new Error('Could not find both characters for this match')
-      }
-
-      // Fightmodulens valfunktion används av första sidan.
-      // Flytta spelaren dit om hen annars är matchens bortadeltagare.
-      let firstFighter = homeCharacter
-      let secondFighter = awayCharacter
-
-      if (awayCharacter instanceof Player && !(homeCharacter instanceof Player)) {
-        firstFighter = awayCharacter
-        secondFighter = homeCharacter
-      }
-
-      const fight = new FightEncounterHandler<Character, Character>([firstFighter], [secondFighter])
-
-      const winner = fight.goThroughFullFight(choosePlayerAction)
-
-      if (winner === homeCharacter) {
-        match.recordResult(1, 0)
-      } else if (winner === awayCharacter) {
-        match.recordResult(0, 1)
-      } else {
-        throw new Error('Fight returned a winner outside this match')
-      }
+    const scheduler = this.scheduler
+    if (!scheduler) {
+      throw new Error('Tournament has not been prepared')
     }
 
-    // Alla matcher i sista rundan är spelade.
-    if (this.currentRound.getNumber() === this.totalRounds) {
-      break
+    while (true) {
+      // Den här loopen spelar alla matcher i den aktuella rundan.
+      for (const match of this.currentRound.getMatches()) {
+        const [winner, homeCharacter, awayCharacter] = this.playMatch(match, choosePlayerAction)
+        this.matchResult(match, winner, homeCharacter, awayCharacter)
+      }
+
+      // All round in last match are played.
+      if (this.currentRound.getNumber() === this.totalRounds) {
+        break
+      }
+
+      // Schemaläggaren tar vinnarna och skapar nästa runda.
+      this.currentRound = scheduler.createNextRound()
     }
 
-    // Schemaläggaren tar vinnarna och skapar nästa runda.
-    this.currentRound = this.scheduler.createNextRound()
-  }
+    const finalMatch = this.currentRound.getMatches()[0]
+    const champion = finalMatch.getWinner()
 
-  const finalMatch = this.currentRound.getMatches()[0]
-  const champion = finalMatch.getWinner()
-
-  if (!champion) {
-    throw new Error('The final match has no winner')
-  }
-  }
-
-  private playMatch() {
-
-  }
-
-  private matchResult() {
-
+    if (!champion) {
+      throw new Error('The final match has no winner')
+    } else this.setChampion(champion)
   }
 
   /**
-   * Starts a fight between the first two participants in the tournament. Logs the fight details to the console.
-   * If there are fewer than two participants, the fight will not start.
+   * Goes through one match of the tournament.
+   *
+   * @param match the match that will be played.
+   * @param choosePlayerAction - The action the current Character will do during a fight.
+   * @returns The fighters and who the winner is.
    */
-  public startFight(): void {
-    if (this.participants.length < 2) {
-      throw new Error('Not enough characters to play fight.')
+  private playMatch(match: any, choosePlayerAction: ChoosePlayerAction<Character, Character>): [Character, Character, Character] {
+    const homeParticipant = match.getHomeParticipant()
+    const awayParticipant = match.getAwayParticipant()
+
+    const homeCharacter = this.roster.characterByParticipant.get(homeParticipant)
+    const awayCharacter = this.roster.characterByParticipant.get(awayParticipant)
+
+    if (!homeCharacter || !awayCharacter) {
+      throw new Error('Could not find both characters for this match')
     }
-    const [first, second] = this.participants
-    console.log(`Starting fight between ${first} and ${second}`)
+
+    // Fightmodulens valfunktion används av första sidan.
+    // Flytta spelaren dit om hen annars är matchens bortadeltagare.
+    let firstFighter = homeCharacter
+    let secondFighter = awayCharacter
+
+    if (awayCharacter instanceof Player && !(homeCharacter instanceof Player)) {
+      firstFighter = awayCharacter
+      secondFighter = homeCharacter
+    }
+    const fight = new FightEncounterHandler<Character, Character>([firstFighter], [secondFighter])
+
+    const winner = fight.goThroughFullFight(choosePlayerAction)
+
+    return [winner, homeCharacter, awayCharacter]
   }
 
-
-
+  /**
+   * Records the winner of a fight.
+   *
+   * @param match The fight that was played
+   * @param winner The winner of the fight played.
+   * @param homeCharacter - One of the characters from match played.
+   * @param awayCharacter - One of the characters from match played.
+   */
+  private matchResult(match: any, winner: Character, homeCharacter: Character, awayCharacter: Character): void {
+    if (winner === homeCharacter) {
+      match.recordResult(1, 0)
+    } else if (winner === awayCharacter) {
+      match.recordResult(0, 1)
+    } else {
+      throw new Error('Fight returned a winner outside this match')
+    }
+  }
 
   /**
    * Setting a winner of the tournament
@@ -227,6 +232,6 @@ export class Game {
    * @param champion - the winning character.
    */
   private setChampion(champion: Character): void {
-  this.champion = champion
-}
+    this.champion = champion
+  }
 }
