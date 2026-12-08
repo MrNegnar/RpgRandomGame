@@ -18,6 +18,7 @@ export class Game {
   private players: any[] = []
   private enemies: any[] = []
   private participants: any[] = []
+  private champion: Character
 
   private roster: any
   private scheduler: SingleEliminationScheduler
@@ -58,6 +59,18 @@ export class Game {
    */
   public getEnemies(): any[] {
     return [...this.enemies]
+  }
+
+  /**
+   * Returns the winner of the tournament fight.
+   *
+   * @returns object - the winner of the tournament
+   */
+  public getChampion(): Character {
+  if (this.champion == null || this.champion == undefined) {
+    throw new Error('No champion found')
+  }
+    return this.champion
   }
 
   /**
@@ -131,12 +144,8 @@ export class Game {
   /**
    *
    */
-  public playTournament(choosePlayerAction: ChoosePlayerAction<Character, Character>): any {
-
-
+  public playTournament(choosePlayerAction: ChoosePlayerAction<Character, Character>) {
   while (true) {
-    console.log(`\n--- Round ${this.currentRound.getNumber()} ---`)
-
     // Den här loopen spelar alla matcher i den aktuella rundan.
     for (const match of this.currentRound.getMatches()) {
       const homeParticipant = match.getHomeParticipant()
@@ -159,11 +168,9 @@ export class Game {
         secondFighter = homeCharacter
       }
 
-      console.log(`Match: ${homeParticipant.getName()} vs ${awayParticipant.getName()}`)
-
       const fight = new FightEncounterHandler<Character, Character>([firstFighter], [secondFighter])
 
-      const winner = fight.goThroughFullFight(choosingOptionDuringFight())
+      const winner = fight.goThroughFullFight(choosePlayerAction)
 
       if (winner === homeCharacter) {
         match.recordResult(1, 0)
@@ -189,8 +196,14 @@ export class Game {
   if (!champion) {
     throw new Error('The final match has no winner')
   }
+  }
 
-  console.log(`\nTournament winner: ${champion.getName()}`)
+  private playMatch() {
+
+  }
+
+  private matchResult() {
+
   }
 
   /**
@@ -199,10 +212,21 @@ export class Game {
    */
   public startFight(): void {
     if (this.participants.length < 2) {
-      console.log('Not enough participants to start a fight.')
-      return
+      throw new Error('Not enough characters to play fight.')
     }
     const [first, second] = this.participants
     console.log(`Starting fight between ${first} and ${second}`)
   }
+
+
+
+
+  /**
+   * Setting a winner of the tournament
+   *
+   * @param champion - the winning character.
+   */
+  private setChampion(champion: Character): void {
+  this.champion = champion
+}
 }

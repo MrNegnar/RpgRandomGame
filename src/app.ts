@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 
 import readlineSync from 'readline-sync'
+import { Character } from './game/character/tournamentRpgCharacter/Character.js'
+import { Player } from './game/character/tournamentRpgCharacter/Player.js'
 import { CharacterClasses } from './game/character/tournamentRpgCharacter/characterClasses.js'
 import { Races } from './game/character/tournamentRpgCharacter/Race.js'
 import { Charactercreation } from './game/character/CharacterCreation.js'
 import { Game } from './game/Game.js'
-import {
-  FightEncounterHandlerV02 as FightEncounterHandler,
-  type ChoosePlayerActionV02 as ChoosePlayerAction,
-} from 'rpg-fight-encounter'
+import { type ChoosePlayerActionV02 as ChoosePlayerAction } from 'rpg-fight-encounter'
+import { availableActions } from 'rpg-fight-encounter'
 
 
 
@@ -94,8 +94,7 @@ function prepareCharacters() {
   game.resetParticipants()
 
   charactercreating()
-  const howManyEnemies = decideEnemyNumber()
-  game.createEnemy(howManyEnemies)
+  game.createEnemy(decideEnemyNumber())
 }
 
 /**
@@ -177,80 +176,69 @@ function decideEnemyNumber(): number {
 
 
 
-
-
-
-
+/**
+ *
+ */
 function playTournament() {
-
+  
+    winnerOfTournament()
 }
-
-
-
-
 
 
 /**
  * Handles the player's action choice during a fight encounter.
+ * Creates and returns a callback function for handling player actions during combat.
  *
- * @returns {ChoosePlayerAction<Character, Character>} The function that determines the player's actions during their turn.
+ * @returns {ChoosePlayerAction<Character, Character>} A function that determines player or enemy actions.
  */
 function choosingOptionDuringFight(): ChoosePlayerAction<Character, Character> {
-  /**
-   * Handles the player's action choice during a fight encounter.
-   *
-   * @param character The player character whose turn is being handled.
-   * @param livingAllies The array of living allies of the player.
-   * @param livingOpponents The array of living opponents of the player.
-   * @returns The action chosen by the player for their turn.
-   */
-  const choosePlayerAction: ChoosePlayerAction<Character, Character> = (character, livingAllies, livingOpponents) => {
+  return (character, livingOpponents) => {
     if (!(character instanceof Player)) {
       return {
         type: 'attack',
         target: livingOpponents[0],
       }
     }
+
     console.log('\n--- Fight status ---')
     console.log(`${character.getName()}: ${character.getCurrentHitpoints()} HP`)
 
     for (const enemy of livingOpponents) {
       console.log(`${enemy.getName()}: ${enemy.getCurrentHitpoints()} HP`)
     }
-    let choice: string
 
+    let choice: number
+    let actionCounter = 1
     do {
       console.log('\nChoose your action:')
-      console.log('1. Attack')
-      console.log('2. Offensive spell')
-      console.log('3. Raise armor')
-      console.log('4. Raise evasion')
-      console.log('5. Heal')
-      console.log('6. Skip turn')
-
-      choice = readlineSync.question('Enter your choice: ')
-
-      if (!['1', '2', '3', '4', '5', '6'].includes(choice)) {
-        console.log('Choose a number from 1 to 6.')
+      for (const action of availableActions) {
+        console.log(`${actionCounter}: ${action.label}`)
+        actionCounter++
       }
-    } while (!['1', '2', '3', '4', '5', '6'].includes(choice))
-
-    switch (choice) {
-      case '1':
-        return { type: 'attack', target: livingOpponents[0] }
-      case '2':
-        return { type: 'offensiveSpell', target: livingOpponents[0] }
-      case '3':
-        return { type: 'raiseArmor' }
-      case '4':
-        return { type: 'raiseEvasion' }
-      case '5':
-        return { type: 'heal', target: livingAllies[0] }
-      default:
-        return { type: 'skipTurn' }
+      choice = Number(readlineSync.question('Enter your choice: '))
+      if (choice < 1 || choice > actionCounter) {
+        console.log('Invalid option, choose one option from the list.')
+      }
+    } while (choice < 1 || choice > actionCounter)
+    const selectedAction = availableActions[(choice)-1]
+    if (selectedAction.needsTarget) {
+      return {
+        type: selectedAction.type,
+        target: livingOpponents[0]
+      } as any
+    } else {
+      return {
+        type: selectedAction.type
+      } as any
     }
   }
-  return choosePlayerAction
+}
+
+/**
+ * Writes out who the winner of the champion is.
+ */
+function winnerOfTournament() {
+    console.log(`\nTournament winner: ${game.getChampion()}`)
 }
 
 main()
