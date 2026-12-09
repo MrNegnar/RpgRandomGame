@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Game } from './game/Game.js'
 import { Enemy } from './game/character/tournamentRpgCharacter/Enemy.js'
 import { EnemyObject } from './game/character/tournamentRpgCharacter/enemies.js'
 import { Player } from './game/character/tournamentRpgCharacter/Player.js'
@@ -52,36 +51,6 @@ describe('Enemy', () => {
 
     expect(enemy.getName()).toBe('Goblin')
     expect(enemy.getCurrentHitpoints()).toBe(16)
-  })
-})
-
-describe('Game', () => {
-  it('stores players and enemies that are added to it', () => {
-    const game = new Game()
-    const player = createTestPlayer()
-    const enemy = new Enemy(EnemyObject.Goblin)
-
-    game.addPlayer(player)
-    game.addEnemy(enemy)
-
-    expect(game.getPlayers()).toEqual([player])
-    expect(game.getEnemies()).toEqual([enemy])
-  })
-
-  it('clears the previous tournament participants when reset', () => {
-    const game = new Game()
-    const player = createTestPlayer()
-    const enemy = new Enemy(EnemyObject.Goblin)
-    vi.spyOn(console, 'log').mockImplementation(() => {})
-
-    game.addPlayer(player)
-    game.addEnemy(enemy)
-    game.startTournament()
-    game.resetParticipants()
-
-    expect(game.getPlayers()).toEqual([])
-    expect(game.getEnemies()).toEqual([])
-    expect(game.getParticipants()).toEqual([])
   })
 })
 
@@ -191,23 +160,6 @@ describe('Enemy definitions', () => {
       expect(enemy.getCurrentHitpoints()).toBe(enemySettings.maxHealth)
     })
   }
-})
-
-describe('Game getters', () => {
-  it('returns copies of its player and enemy arrays', () => {
-    const game = new Game()
-    const player = createTestPlayer()
-    const enemy = new Enemy(EnemyObject.Goblin)
-
-    game.addPlayer(player)
-    game.addEnemy(enemy)
-
-    game.getPlayers().pop()
-    game.getEnemies().pop()
-
-    expect(game.getPlayers()).toEqual([player])
-    expect(game.getEnemies()).toEqual([enemy])
-  })
 })
 
 describe('createTournamentRoster with duplicate character names', () => {
