@@ -183,7 +183,10 @@ export class Game {
    * @param choosePlayerAction - The action the current Character will do during a fight.
    * @returns The fighters and who the winner is.
    */
-  private playMatch(match: any, choosePlayerAction: ChoosePlayerAction<Character, Character>): [Character, Character, Character] {
+  private playMatch(
+    match: any,
+    choosePlayerAction: ChoosePlayerAction<Character, Character>
+  ): [Character, Character, Character] {
     const homeParticipant = match.getHomeParticipant()
     const awayParticipant = match.getAwayParticipant()
 

@@ -2,12 +2,12 @@ import { CharacterClasses } from './tournamentRpgCharacter/characterClasses.js'
 import { Races } from './tournamentRpgCharacter/Race.js'
 import { Dice } from 'rpg-fight-encounter'
 
-  export interface CharacterSettings {
-    name: string
-    characterClass: (typeof CharacterClasses)[keyof typeof CharacterClasses] | undefined
-    race: (typeof Races)[keyof typeof Races] | undefined
-    armor: number
-    stats: {
+export interface CharacterSettings {
+  name: string
+  characterClass: (typeof CharacterClasses)[keyof typeof CharacterClasses] | undefined
+  race: (typeof Races)[keyof typeof Races] | undefined
+  armor: number
+  stats: {
     strength: number
     dexterity: number
     constitution: number
@@ -15,7 +15,7 @@ import { Dice } from 'rpg-fight-encounter'
     wisdom: number
   }
   maxHealth: number
-  }
+}
 
 /**
  * Creates full record for a new character
@@ -27,13 +27,13 @@ export class Charactercreation {
     race: undefined as (typeof Races)[keyof typeof Races] | undefined,
     armor: 1,
     stats: {
-    strength: 0,
-    dexterity: 0,
-    constitution: 0,
-    intelligence: 0,
-    wisdom: 0,
-  },
-  maxHealth: 10
+      strength: 0,
+      dexterity: 0,
+      constitution: 0,
+      intelligence: 0,
+      wisdom: 0,
+    },
+    maxHealth: 10,
   }
 
   /**
@@ -61,13 +61,13 @@ export class Charactercreation {
    */
   createStats() {
     const dice = new Dice()
-      this.characterSettings.stats = {
-        strength: dice.rollDice(3, 6).reduce((a, b) => a + b, 0),
-        dexterity: dice.rollDice(3, 6).reduce((a, b) => a + b, 0),
-        constitution: dice.rollDice(3, 6).reduce((a, b) => a + b, 0),
-        intelligence: dice.rollDice(3, 6).reduce((a, b) => a + b, 0),
-        wisdom: dice.rollDice(3, 6).reduce((a, b) => a + b, 0),
-      }
+    this.characterSettings.stats = {
+      strength: dice.rollDice(3, 6).reduce((a, b) => a + b, 0),
+      dexterity: dice.rollDice(3, 6).reduce((a, b) => a + b, 0),
+      constitution: dice.rollDice(3, 6).reduce((a, b) => a + b, 0),
+      intelligence: dice.rollDice(3, 6).reduce((a, b) => a + b, 0),
+      wisdom: dice.rollDice(3, 6).reduce((a, b) => a + b, 0),
+    }
     return this.characterSettings.stats
   }
 
@@ -88,5 +88,4 @@ export class Charactercreation {
   public setRace(raceChoice: (typeof Races)[keyof typeof Races]): void {
     this.characterSettings.race = raceChoice
   }
-
 }

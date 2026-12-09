@@ -10,8 +10,6 @@ import { Game } from './game/Game.js'
 import { type ChoosePlayerActionV02 as ChoosePlayerAction } from 'rpg-fight-encounter'
 import { availableActions } from 'rpg-fight-encounter'
 
-
-
 const game = new Game()
 const characterCreator = new Charactercreation()
 let userName = ''
@@ -125,16 +123,16 @@ function charactercreating() {
  */
 function chooseRace() {
   let raceCounter = 1
-    console.log('\nChoose your race.')
-        for (const [Race, raceData] of Object.entries(Races)) {
-          console.log(`${raceCounter}: ${Race}:`)
-          console.log(`strengthbonus: ${raceData.strengthBonus}`)
-          console.log(`dexteritybonus: ${raceData.dexterityBonus}`)
-          console.log(`constitutionbonus: ${raceData.constitutionBonus}`)
-          console.log(`intelligencebonus: ${raceData.intelligenceBonus}`)
-          console.log(`wisdombonus: ${raceData.wisdomBonus}\n`)
-          raceCounter++
-        }
+  console.log('\nChoose your race.')
+  for (const [Race, raceData] of Object.entries(Races)) {
+    console.log(`${raceCounter}: ${Race}:`)
+    console.log(`strengthbonus: ${raceData.strengthBonus}`)
+    console.log(`dexteritybonus: ${raceData.dexterityBonus}`)
+    console.log(`constitutionbonus: ${raceData.constitutionBonus}`)
+    console.log(`intelligencebonus: ${raceData.intelligenceBonus}`)
+    console.log(`wisdombonus: ${raceData.wisdomBonus}\n`)
+    raceCounter++
+  }
   let raceChoice: number
   do {
     raceChoice = Number(readlineSync.question('Enter your choice: '))
@@ -143,7 +141,7 @@ function chooseRace() {
     }
   } while (!isValidChoice(raceChoice, raceCounter - 1))
 
-  return Object.values(Races)[raceChoice -1]
+  return Object.values(Races)[raceChoice - 1]
 }
 
 /**
@@ -171,7 +169,7 @@ function chooseClass() {
     }
   } while (!isValidChoice(classChoice, classCounter - 1))
 
-  return Object.values(CharacterClasses)[classChoice -1]
+  return Object.values(CharacterClasses)[classChoice - 1]
 }
 
 /**
@@ -197,16 +195,13 @@ function decideEnemyNumber(): number {
   return numberOfEnemies
 }
 
-
-
 /**
  * Starts the tournament to be played
  */
 function playTournament() {
   game.playTournament(choosingOptionDuringFight())
-    winnerOfTournament()
+  winnerOfTournament()
 }
-
 
 /**
  * Handles the player's action choice during a fight encounter.
@@ -243,15 +238,15 @@ function choosingOptionDuringFight(): ChoosePlayerAction<Character, Character> {
         console.log('Invalid option, choose one option from the list.')
       }
     } while (!isValidChoice(choice, actionCounter - 1))
-    const selectedAction = availableActions[(choice)-1]
+    const selectedAction = availableActions[choice - 1]
     if (selectedAction.needsTarget) {
       return {
         type: selectedAction.type,
-        target: livingOpponents[0]
+        target: livingOpponents[0],
       } as any
     } else {
       return {
-        type: selectedAction.type
+        type: selectedAction.type,
       } as any
     }
   }
