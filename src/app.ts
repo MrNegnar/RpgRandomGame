@@ -102,7 +102,6 @@ function prepareCharacters() {
   // Reset the game state before starting character creation.
   // This is necessary to ensure that any previous game state does not interfere with the new character creation process.
   game.resetParticipants()
-
   charactercreating()
   game.createEnemy(decideEnemyNumber())
 }
@@ -126,7 +125,7 @@ function charactercreating() {
  */
 function chooseRace() {
   let raceCounter = 1
-    console.log('Choose your race.')
+    console.log('\nChoose your race.')
         for (const [Race, raceData] of Object.entries(Races)) {
           console.log(`${raceCounter}: ${Race}:`)
           console.log(`strengthbonus: ${raceData.strengthBonus}`)
@@ -154,7 +153,7 @@ function chooseRace() {
  */
 function chooseClass() {
   let classCounter = 1
-  console.log('Choose your class.')
+  console.log('\nChoose your class.')
   for (const [characterClass, classData] of Object.entries(CharacterClasses)) {
     console.log(`${classCounter}: ${characterClass}:`)
     console.log(`strengthbonus: ${classData.strengthBonus}`)
@@ -226,7 +225,6 @@ function choosingOptionDuringFight(): ChoosePlayerAction<Character, Character> {
 
     console.log('\n--- Fight status ---')
     console.log(`${character.getName()}: ${character.getCurrentHitpoints()} HP`)
-
     for (const enemy of livingOpponents) {
       console.log(`${enemy.getName()}: ${enemy.getCurrentHitpoints()} HP`)
     }
@@ -263,7 +261,9 @@ function choosingOptionDuringFight(): ChoosePlayerAction<Character, Character> {
  * Writes out who the winner of the champion is.
  */
 function winnerOfTournament() {
-    console.log(`\nTournament winner:\n ${game.getChampion()}`)
+  console.log('\n---Tournament winner---')
+  console.log(`${game.getChampion()}`)
+  console.log('-----------------------')
 }
 
 main()
