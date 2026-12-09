@@ -37,8 +37,8 @@ function main(): void {
 
 /**
  * Displays the start menu and handles the user's choice.
+ * An invalid choice shows the menu again.
  *
- * @throws {Error} If the user enters an invalid choice.
  * @returns {void} This function does not return a value.
  */
 function startMenu() {
@@ -80,9 +80,19 @@ function startMenu() {
         break
       default:
         console.log('Invalid choice. Please try again.')
-        throw new Error('Invalid choice')
     }
   } while (startMenuChoice !== 3)
+}
+
+/**
+ * Checks that a menu choice is a whole number between 1 and the number of options.
+ *
+ * @param choice - The number the user entered.
+ * @param numberOfOptions - How many options the menu has.
+ * @returns True if the choice is a valid option in the menu.
+ */
+function isValidChoice(choice: number, numberOfOptions: number): boolean {
+  return Number.isInteger(choice) && choice >= 1 && choice <= numberOfOptions
 }
 
 /**
@@ -116,7 +126,7 @@ function charactercreating() {
  */
 function chooseRace() {
   let raceCounter = 1
-    console.log('Choose your class.')
+    console.log('Choose your race.')
         for (const [Race, raceData] of Object.entries(Races)) {
           console.log(`${raceCounter}: ${Race}:`)
           console.log(`strengthbonus: ${raceData.strengthBonus}`)
@@ -126,7 +136,13 @@ function chooseRace() {
           console.log(`wisdombonus: ${raceData.wisdomBonus}\n`)
           raceCounter++
         }
-  const raceChoice = parseInt(readlineSync.question('Enter your choice: '))
+  let raceChoice: number
+  do {
+    raceChoice = Number(readlineSync.question('Enter your choice: '))
+    if (!isValidChoice(raceChoice, raceCounter - 1)) {
+      console.log('Invalid choice. Please try again.')
+    }
+  } while (!isValidChoice(raceChoice, raceCounter - 1))
 
   return Object.values(Races)[raceChoice -1]
 }
@@ -148,7 +164,13 @@ function chooseClass() {
     console.log(`wisdombonus: ${classData.wisdomBonus}\n`)
     classCounter++
   }
-  const classChoice = parseInt(readlineSync.question('Enter your choice: '))
+  let classChoice: number
+  do {
+    classChoice = Number(readlineSync.question('Enter your choice: '))
+    if (!isValidChoice(classChoice, classCounter - 1)) {
+      console.log('Invalid choice. Please try again.')
+    }
+  } while (!isValidChoice(classChoice, classCounter - 1))
 
   return Object.values(CharacterClasses)[classChoice -1]
 }
@@ -210,18 +232,19 @@ function choosingOptionDuringFight(): ChoosePlayerAction<Character, Character> {
     }
 
     let choice: number
-    let actionCounter = 1
+    let actionCounter: number
     do {
+      actionCounter = 1
       console.log('\nChoose your action:')
       for (const action of availableActions) {
         console.log(`${actionCounter}: ${action.label}`)
         actionCounter++
       }
       choice = Number(readlineSync.question('Enter your choice: '))
-      if (choice < 1 || choice > actionCounter) {
+      if (!isValidChoice(choice, actionCounter - 1)) {
         console.log('Invalid option, choose one option from the list.')
       }
-    } while (choice < 1 || choice > actionCounter)
+    } while (!isValidChoice(choice, actionCounter - 1))
     const selectedAction = availableActions[(choice)-1]
     if (selectedAction.needsTarget) {
       return {
